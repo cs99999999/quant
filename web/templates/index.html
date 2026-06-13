@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantX Terminal</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%230a0e17'/><path d='M6 22l4-6 4 4 8-12' stroke='%2300cc88' stroke-width='2.5' fill='none'/></svg>">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ==================== TOP TOOLBAR ==================== -->
+<div class="toolbar">
+    <div class="toolbar-left">
+        <div class="app-logo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00cc88" stroke-width="2.5"><polyline points="4 16 8 10 12 14 20 6"/></svg>
+            <span>QuantX</span>
+        </div>
+        <div class="toolbar-sep"></div>
+        <button class="tb-btn" onclick="showPanel('market')" title="行情">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </button>
+        <button class="tb-btn" onclick="showPanel('trade')" title="交易">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+        </button>
+        <button class="tb-btn" onclick="showPanel('strategy')" title="模型研究">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </button>
+        <button class="tb-btn" onclick="showPanel('backtest')" title="模型交易">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </button>
+        <button class="tb-btn" onclick="showPanel('risk')" title="风控">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+        <div class="toolbar-sep"></div>
+        <button class="tb-btn" onclick="showPanel('market')" title="分时">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+        </button>
+    </div>
+    <div class="toolbar-center">
+        <div class="search-box">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#556677" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="输入代码/名称 搜索" oninput="onSearch(this.value)">
+        </div>
+    </div>
+    <div class="toolbar-right">
+        <div class="conn-status">
+            <span class="conn-dot"></span>
+            <span class="conn-text">模拟交易</span>
+        </div>
+        <div class="account-chip" id="accountChip">
+            <span class="text-mono">华泰 A12345678</span>
+        </div>
+        <div class="clock" id="clock"></div>
+    </div>
+</div>
+
+<!-- ==================== LEFT SIDEBAR ==================== -->
+<div class="sidebar">
+    <div class="sidebar-item active" data-view="market" onclick="switchView('market')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>行情</span>
+    </div>
+    <div class="sidebar-item" data-view="trade" onclick="switchView('trade')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20"/></svg>
+        <span>交易</span>
+    </div>
+    <div class="sidebar-item" data-view="strategy" onclick="switchView('strategy')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>研究</span>
+    </div>
+    <div class="sidebar-item" data-view="backtest" onclick="switchView('backtest')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>回测</span>
+    </div>
+    <div class="sidebar-item" data-view="risk" onclick="switchView('risk')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>风控</span>
+    </div>
+</div>
+
+<!-- ==================== MAIN AREA ==================== -->
+<div class="main-area">
+
+<!-- ===== VIEW: MARKET ===== -->
+<div class="view active" id="view-market">
+    <!-- 左面板：自选股列表 -->
+    <div class="mdi-window" id="win-watchlist" style="left:0;top:0;width:320px;height:50%;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title">自选股</span>
+            <div class="mdi-btns">
+                <button class="mdi-btn" onclick="addWatchlistPrompt()" title="添加">+</button>
+            </div>
+        </div>
+        <div class="mdi-body">
+            <div class="wl-toolbar">
+                <input type="text" class="wl-filter" placeholder="过滤..." oninput="filterWatchlist(this.value)">
+            </div>
+            <div class="wl-table-wrap" id="watchlistWrap"></div>
+        </div>
+    </div>
+
+    <!-- 中上：分时图/K线图 -->
+    <div class="mdi-window" id="win-chart" style="left:324px;top:0;right:264px;height:55%;">
+        <div class="mdi-titlebar">
+            <div class="chart-tabs">
+                <button class="chart-tab active" data-chart="intraday" onclick="switchChart('intraday')">分时</button>
+                <button class="chart-tab" data-chart="kline" onclick="switchChart('kline')">日K</button>
+                <button class="chart-tab" data-chart="kline5" onclick="switchChart('kline5')">5分钟</button>
+                <button class="chart-tab" data-chart="kline15" onclick="switchChart('kline15')">15分钟</button>
+                <button class="chart-tab" data-chart="kline60" onclick="switchChart('kline60')">60分钟</button>
+            </div>
+            <div class="chart-symbols">
+                <span class="cs-code" id="chartCode">000001</span>
+                <span class="cs-name" id="chartName">平安银行</span>
+                <span class="cs-price" id="chartPrice">12.35</span>
+                <span class="cs-chg" id="chartChg">+0.28 (+2.32%)</span>
+            </div>
+            <div class="mdi-btns">
+                <button class="mdi-btn max" onclick="toggleMax('win-chart')">□</button>
+            </div>
+        </div>
+        <div class="mdi-body chart-body">
+            <canvas id="mainChart"></canvas>
+            <div class="chart-indicators">
+                <button class="ind-btn active" data-ind="macd" onclick="switchIndicator('macd')">MACD</button>
+                <button class="ind-btn" data-ind="kdj" onclick="switchIndicator('kdj')">KDJ</button>
+                <button class="ind-btn" data-ind="rsi" onclick="switchIndicator('rsi')">RSI</button>
+                <button class="ind-btn" data-ind="vol" onclick="switchIndicator('vol')">VOL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右面板：盘口 + 快速下单 -->
+    <div class="mdi-window" id="win-orderbook" style="right:0;top:0;width:260px;height:55%;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title">盘口</span>
+        </div>
+        <div class="mdi-body orderbook-body">
+            <div class="ob-asks" id="obAsks"></div>
+            <div class="ob-mid">
+                <span class="ob-spread-label">价差</span>
+                <span class="ob-spread-val" id="obSpread">0.03</span>
+            </div>
+            <div class="ob-bids" id="obBids"></div>
+            <div class="ob-trade">
+                <div class="ob-trade-row">
+                    <label>价格</label>
+                    <div class="ob-input-group">
+                        <button class="ob-spin" onclick="adjPrice(-0.01)">-</button>
+                        <input type="number" id="orderPrice" value="12.35" step="0.01" oninput="updAmount()">
+                        <button class="ob-spin" onclick="adjPrice(0.01)">+</button>
+                    </div>
+                </div>
+                <div class="ob-trade-row">
+                    <label>数量</label>
+                    <div class="ob-input-group">
+                        <button class="ob-spin" onclick="adjQty(-100)">-</button>
+                        <input type="number" id="orderQty" value="100" step="100" min="100" oninput="updAmount()">
+                        <button class="ob-spin" onclick="adjQty(100)">+</button>
+                    </div>
+                </div>
+                <div class="ob-trade-row">
+                    <label>金额</label>
+                    <span class="ob-amount text-mono" id="orderAmount">¥1,235</span>
+                </div>
+                <div class="ob-trade-btns">
+                    <button class="ob-btn buy" onclick="submitOrder('BUY')">买入</button>
+                    <button class="ob-btn sell" onclick="submitOrder('SELL')">卖出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 中下：五档 + 分笔成交 -->
+    <div class="mdi-window" id="win-tick" style="left:324px;top:calc(55% + 4px);right:264px;bottom:0;">
+        <div class="mdi-titlebar">
+            <div class="tick-tabs">
+                <button class="tick-tab active" data-tab="fund" onclick="switchTickTab('fund')">资金股份</button>
+                <button class="tick-tab" data-tab="orders" onclick="switchTickTab('orders')">当日委托</button>
+                <button class="tick-tab" data-tab="fills" onclick="switchTickTab('fills')">当日成交</button>
+                <button class="tick-tab" data-tab="signals" onclick="switchTickTab('signals')">策略信号</button>
+            </div>
+        </div>
+        <div class="mdi-body tick-body">
+            <!-- 资金股份 -->
+            <div class="tick-panel active" id="tp-fund">
+                <table class="dt" id="positionsTable">
+                    <thead><tr>
+                        <th>代码</th><th>名称</th><th>持仓</th><th>可用</th><th>成本价</th><th>现价</th><th>盈亏</th><th>盈亏%</th><th>市值</th><th>操作</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                </table>
+                <div class="fund-summary" id="fundSummary"></div>
+            </div>
+            <!-- 当日委托 -->
+            <div class="tick-panel" id="tp-orders">
+                <table class="dt" id="ordersTable">
+                    <thead><tr>
+                        <th>时间</th><th>编号</th><th>代码</th><th>名称</th><th>方向</th><th>价格</th><th>数量</th><th>已成</th><th>状态</th><th>操作</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <!-- 当日成交 -->
+            <div class="tick-panel" id="tp-fills">
+                <table class="dt" id="fillsTable">
+                    <thead><tr>
+                        <th>时间</th><th>编号</th><th>代码</th><th>名称</th><th>方向</th><th>价格</th><th>数量</th><th>金额</th><th>手续费</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <!-- 策略信号 -->
+            <div class="tick-panel" id="tp-signals">
+                <table class="dt" id="signalsTable">
+                    <thead><tr><th>时间</th><th>策略</th><th>代码</th><th>信号</th><th>价格</th><th>数量</th><th>状态</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右下：资金概览 -->
+    <div class="mdi-window" id="win-fund" style="right:0;top:calc(55% + 4px);width:260px;bottom:0;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title">账户资金</span>
+        </div>
+        <div class="mdi-body fund-body">
+            <div class="fund-row"><span>总资产</span><span class="text-mono" id="fTotal">¥1,000,000</span></div>
+            <div class="fund-row"><span>可用资金</span><span class="text-mono" id="fAvail">¥1,000,000</span></div>
+            <div class="fund-row"><span>冻结金额</span><span class="text-mono" id="fFrozen">¥0</span></div>
+            <div class="fund-row"><span>持仓市值</span><span class="text-mono" id="fMktVal">¥0</span></div>
+            <div class="fund-row"><span>总盈亏</span><span class="text-mono" id="fPnl">¥0</span></div>
+            <div class="fund-row"><span>今日盈亏</span><span class="text-mono" id="fTodayPnl">¥0</span></div>
+            <div class="fund-row"><span>冻结数量</span><span class="text-mono">0</span></div>
+            <div class="fund-divider"></div>
+            <div class="fund-row"><span>佣金费率</span><span class="text-mono">万2.5</span></div>
+            <div class="fund-row"><span>印花税</span><span class="text-mono">千1(卖)</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== VIEW: TRADE ===== -->
+<div class="view" id="view-trade">
+    <div class="mdi-window" style="left:0;top:0;right:0;bottom:0;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title">交易面板</span>
+        </div>
+        <div class="mdi-body trade-body">
+            <div class="trade-left">
+                <div class="trade-order-panel">
+                    <div class="trade-side-tabs">
+                        <button class="side-tab buy active" onclick="switchTradeSide('buy')">买入</button>
+                        <button class="side-tab sell" onclick="switchTradeSide('sell')">卖出</button>
+                    </div>
+                    <div class="trade-form-grid">
+                        <div class="tg-row"><label>证券代码</label><input type="text" id="tCode" placeholder="输入代码" oninput="onTradeCodeInput(this.value)"></div>
+                        <div class="tg-row"><label>证券名称</label><span id="tName" class="tg-val">—</span></div>
+                        <div class="tg-row"><label>委托价格</label><input type="number" id="tPrice" step="0.01" value="0"></div>
+                        <div class="tg-row"><label>委托数量</label><input type="number" id="tQty" step="100" min="100" value="100"></div>
+                        <div class="tg-row"><label>委托金额</label><span class="tg-val text-mono" id="tAmount">¥0</span></div>
+                        <div class="tg-row"><label>可用资金</label><span class="tg-val text-mono" id="tCash">¥1,000,000</span></div>
+                        <div class="tg-row"><label>可卖数量</label><span class="tg-val text-mono" id="tAvailQty">0</span></div>
+                        <div class="tg-btn-row">
+                            <button class="trade-submit buy" id="tSubmitBtn" onclick="submitTradeOrder()">买入</button>
+                        </div>
+                    </div>
+                    <div class="trade-quick">
+                        <button class="quick-pct" onclick="setQuickPct(0.25)">1/4仓</button>
+                        <button class="quick-pct" onclick="setQuickPct(0.5)">半仓</button>
+                        <button class="quick-pct" onclick="setQuickPct(0.75)">3/4仓</button>
+                        <button class="quick-pct" onclick="setQuickPct(1.0)">全仓</button>
+                    </div>
+                </div>
+            </div>
+            <div class="trade-right">
+                <div class="trade-tabs">
+                    <button class="tt active" data-tab="positions" onclick="switchTradeTab('positions')">持仓</button>
+                    <button class="tt" data-tab="orders" onclick="switchTradeTab('orders')">委托</button>
+                    <button class="tt" data-tab="fills" onclick="switchTradeTab('fills')">成交</button>
+                </div>
+                <div class="trade-tab-content active" id="ttc-positions">
+                    <table class="dt" id="tradePosTable">
+                        <thead><tr><th>代码</th><th>名称</th><th>持仓</th><th>可用</th><th>成本</th><th>现价</th><th>盈亏</th><th>盈亏%</th><th>市值</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="trade-tab-content" id="ttc-orders">
+                    <table class="dt" id="tradeOrdTable">
+                        <thead><tr><th>时间</th><th>代码</th><th>方向</th><th>价格</th><th>数量</th><th>已成</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="trade-tab-content" id="ttc-fills">
+                    <table class="dt" id="tradeFillTable">
+                        <thead><tr><th>时间</th><th>代码</th><th>方向</th><th>价格</th><th>数量</th><th>金额</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== VIEW: STRATEGY (模型研究) ===== -->
+<div class="view" id="view-strategy">
+    <div class="mdi-window" style="left:0;top:0;width:220px;bottom:0;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title">策略文件</span>
+            <div class="mdi-btns"><button class="mdi-btn" onclick="newStrategy()">+</button></div>
+        </div>
+        <div class="mdi-body">
+            <div class="strat-list" id="strategyList"></div>
+        </div>
+    </div>
+    <div class="mdi-window" style="left:224px;top:0;right:304px;bottom:0;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title" id="editorTitle">代码编辑器</span>
+            <div class="editor-toolbar">
+                <button class="etb-btn run" onclick="runStrategy()">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>运行
+                </button>
+                <button class="etb-btn stop" onclick="stopStrategy()">■ 停止</button>
+                <button class="etb-btn save" onclick="saveStrategy()">💾 保存</button>
+                <button class="etb-btn" onclick="backtestStrategy()">📊 回测</button>
+            </div>
+        </div>
+        <div class="mdi-body editor-body">
+            <div class="code-wrap">
+                <div class="line-numbers" id="lineNumbers"></div>
+                <textarea id="codeEditor" spellcheck="false" wrap="off"></textarea>
+            </div>
+        </div>
+    </div>
+    <div class="mdi-window" style="right:0;top:0;width:300px;bottom:0;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title">策略参数</span>
+        </div>
+        <div class="mdi-body strat-params-body">
+            <div id="stratParams"></div>
+            <div class="strat-run-info" id="stratRunInfo"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== VIEW: BACKTEST (模型交易) ===== -->
+<div class="view" id="view-backtest">
+    <div class="mdi-window" style="left:0;top:0;width:280px;bottom:0;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title">回测设置</span>
+        </div>
+        <div class="mdi-body bt-config-body">
+            <div class="bt-form">
+                <div class="bt-f"><label>策略</label><select id="btStrategy" onchange="updateBtParams()"><option value="dual_ma">双均线趋势</option><option value="rsi_macd">RSI+MACD</option><option value="etf_rotation">ETF轮动</option></select></div>
+                <div class="bt-f"><label>标的</label><input type="text" id="btSymbols" value="000001,600036,601318"></div>
+                <div class="bt-f"><label>周期</label><select id="btFreq"><option value="daily">日线</option><option value="5min">5分钟</option><option value="15min">15分钟</option><option value="30min">30分钟</option><option value="60min">60分钟</option></select></div>
+                <div class="bt-f"><label>资金</label><input type="number" id="btCapital" value="1000000"></div>
+                <div class="bt-f"><label>起始</label><input type="date" id="btStart" value="2024-01-01"></div>
+                <div class="bt-f"><label>结束</label><input type="date" id="btEnd"></div>
+                <div id="btParams"></div>
+                <button class="bt-run-btn" onclick="startBacktest()">▶ 开始回测</button>
+            </div>
+            <div class="bt-tasks" id="btTasks"></div>
+        </div>
+    </div>
+    <div class="mdi-window" style="left:284px;top:0;right:0;bottom:0;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title">回测结果</span>
+        </div>
+        <div class="mdi-body bt-results-body">
+            <div class="bt-progress hidden" id="btProgress">
+                <div class="bt-prog-track"><div class="bt-prog-fill" id="btProgFill"></div></div>
+                <span class="bt-prog-text" id="btProgText">准备中...</span>
+            </div>
+            <div class="bt-metrics" id="btMetrics"></div>
+            <div class="bt-charts" id="btCharts"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== VIEW: RISK ===== -->
+<div class="view" id="view-risk">
+    <div class="mdi-window" style="left:0;top:0;right:0;bottom:0;">
+        <div class="mdi-titlebar">
+            <span class="mdi-title">风控监控</span>
+            <button class="etb-btn save" onclick="saveRiskConfig()">保存配置</button>
+        </div>
+        <div class="mdi-body risk-body">
+            <div class="risk-top">
+                <div class="risk-card">
+                    <div class="rc-head">风控参数</div>
+                    <div class="rc-body">
+                        <div class="rc-row"><label>单票上限</label><input type="number" id="rcSingle" value="25" step="1">%</div>
+                        <div class="rc-row"><label>总仓上限</label><input type="number" id="rcTotal" value="80" step="1">%</div>
+                        <div class="rc-row"><label>最低现金</label><input type="number" id="rcCash" value="10" step="1">%</div>
+                        <div class="rc-row"><label>日止损</label><input type="number" id="rcDailyStop" value="3" step="0.5">%</div>
+                        <div class="rc-row"><label>最大回撤</label><input type="number" id="rcMaxDD" value="10" step="1">%</div>
+                    </div>
+                </div>
+                <div class="risk-card">
+                    <div class="rc-head">今日状态</div>
+                    <div class="rc-body">
+                        <div class="rc-stat"><span>当日盈亏</span><span class="text-mono" id="rcTodayPnl">¥0</span></div>
+                        <div class="rc-stat"><span>交易笔数</span><span class="text-mono" id="rcTrades">0</span></div>
+                        <div class="rc-stat"><span>当前回撤</span><span class="text-mono" id="rcDrawdown">0%</span></div>
+                        <div class="rc-stat"><span>熔断状态</span><span class="text-mono" id="rcBreaker" style="color:#00cc88">正常</span></div>
+                    </div>
+                </div>
+                <div class="risk-card">
+                    <div class="rc-head">仓位分布</div>
+                    <div class="rc-body">
+                        <div id="rcPositionChart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="risk-bottom">
+                <div class="rc-head">止损监控</div>
+                <table class="dt" id="riskTable">
+                    <thead><tr><th>代码</th><th>名称</th><th>成本</th><th>现价</th><th>盈亏%</th><th>止损价</th><th>状态</th><th>操作</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div><!-- /main-area -->
+
+<!-- ==================== STATUS BAR ==================== -->
+<div class="statusbar">
+    <div class="sb-left">
+        <span class="sb-item"><span class="conn-dot"></span> 模拟交易</span>
+        <span class="sb-sep">|</span>
+        <span class="sb-item" id="sbStock">000001 平安银行</span>
+        <span class="sb-sep">|</span>
+        <span class="sb-item" id="sbPrice">12.35</span>
+        <span class="sb-item" id="sbChg">+2.32%</span>
+    </div>
+    <div class="sb-right">
+        <span class="sb-item">华泰证券</span>
+        <span class="sb-sep">|</span>
+        <span class="sb-item">延迟: 0ms</span>
+        <span class="sb-sep">|</span>
+        <span class="sb-item" id="sbTime"></span>
+    </div>
+</div>
+
+<!-- ==================== SEARCH DROPDOWN ==================== -->
+<div class="search-dropdown hidden" id="searchDropdown"></div>
+
+<!-- ==================== TOAST ==================== -->
+<div id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

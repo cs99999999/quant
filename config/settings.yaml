@@ -1,0 +1,141 @@
+# 量化交易框架 - 全局配置
+# ========================
+
+# 运行模式
+mode: backtest  # backtest | paper | live
+
+# 数据配置
+data:
+  source: akshare  # akshare | tushare
+  storage: parquet  # parquet | sqlite
+  data_dir: ./data/hist
+  cache_dir: ./data/cache
+  
+  # 分钟级数据配置
+  minute:
+    periods: [1, 5, 15, 30, 60]  # 支持的分钟级别
+    default_period: 5
+    max_history_days: 120  # 分钟数据最多回溯天数
+    
+  # 日线数据
+  daily:
+    max_history_days: 3650  # 日线最多10年
+
+# 回测配置
+backtest:
+  initial_capital: 1000000  # 初始资金100万
+  commission: 0.0003  # 佣金万三
+  stamp_tax: 0.001  # 印花税千一（卖出）
+  slippage: 0.001  # 滑点千一
+  
+  # 基准
+  benchmark: "000300"  # 沪深300
+  
+  # 回测周期
+  start_date: "2024-01-01"
+  end_date: "2026-06-10"
+
+# 策略配置
+strategy:
+  # 趋势策略
+  trend:
+    dual_ma:
+      fast_period: 5
+      slow_period: 20
+      atr_period: 14
+      atr_multiplier: 2.0
+      
+  # 动量策略
+  momentum:
+    rsi:
+      period: 14
+      overbought: 70
+      oversold: 30
+    macd:
+      fast: 12
+      slow: 26
+      signal: 9
+      
+  # 多因子策略
+  factor:
+    pe_pb:
+      pe_weight: 0.4
+      pb_weight: 0.3
+      roe_weight: 0.3
+      top_n: 10
+      rebalance_days: 20
+      
+  # ETF轮动策略
+  rotation:
+    etf_pool:
+      - "510500"  # 中证500ETF
+      - "515050"  # 通信ETF
+      - "513120"  # 港股创新药ETF
+      - "159865"  # 养殖ETF
+      - "513100"  # 纳指ETF
+      - "159770"  # 机器人ETF
+      - "159995"  # 芯片ETF
+      - "512660"  # 军工ETF
+      - "159742"  # 恒生科技ETF
+      - "516010"  # 游戏ETF
+    lookback_days: 20
+    top_n: 3
+    rebalance_days: 5
+
+# 交易执行配置
+execution:
+  broker: huatai  # 华泰证券
+  
+  # easytrader 配置（华泰通过同花顺客户端）
+  easytrader:
+    client: "ths"  # 同花顺
+    exe_path: "C:\\同花顺\\hexin.exe"  # 同花顺路径
+    account: ""  # 账号（实盘时填写）
+    password: ""  # 交易密码
+    comm_password: ""  # 通讯密码
+    
+  # 下单配置
+  order:
+    price_type: limit  # limit | market
+    timeout_seconds: 30
+    retry_times: 3
+    min_lot: 100  # 最小交易单位（手）
+
+# 风控配置
+risk:
+  # 仓位控制
+  position:
+    max_single_pct: 0.25  # 单票最大仓位25%
+    max_total_pct: 0.80  # 总仓位最大80%
+    min_cash_pct: 0.10  # 最低现金10%
+    
+  # 止损止盈
+  stoploss:
+    enabled: true
+    type: atr  # fixed | atr | trailing
+    fixed_pct: 0.05  # 固定止损5%
+    atr_multiplier: 2.0
+    trailing_pct: 0.03  # 移动止损3%
+    take_profit_pct: 0.15  # 止盈15%
+    
+  # 熔断
+  circuit_breaker:
+    daily_loss_limit: 0.03  # 日亏3%停止交易
+    weekly_loss_limit: 0.05  # 周亏5%停止交易
+    max_drawdown: 0.10  # 最大回撤10%
+
+# 监控配置
+monitor:
+  dashboard:
+    enabled: true
+    port: 8050
+  alert:
+    enabled: true
+    channels: [wechat]  # wechat | email | telegram
+
+# 日志配置
+logging:
+  level: INFO
+  dir: ./logs
+  rotation: "100 MB"
+  retention: "30 days"

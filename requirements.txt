@@ -1,0 +1,36 @@
+# 量化交易框架依赖
+# ====================
+
+# 数据源
+akshare>=1.14.0
+tushare>=1.4.0
+
+# 数据处理
+pandas>=2.0.0
+numpy>=1.24.0
+polars>=0.20.0
+
+# 数据存储
+pyarrow>=14.0.0
+sqlalchemy>=2.0.0
+
+# 技术指标
+ta-lib>=0.4.28
+pandas-ta>=0.3.14b1
+
+# 可视化
+plotly>=5.18.0
+dash>=2.14.0
+
+# 交易接口
+easytrader>=0.22.0
+
+# 风控
+scipy>=1.11.0
+
+# 工具
+pyyaml>=6.0.1
+loguru>=0.7.2
+schedule>=1.2.0
+rich>=13.7.0
+click>=8.1.7
